@@ -34,6 +34,24 @@ pipeline {
                 }
             }
         }
+
+        stage('Docker Build and Push') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKER_USERNAME',
+                    passwordVariable: 'DOCKER_PASSWORD'
+                )]) {
+                    bat '''
+                    @echo off
+                    echo %DOCKER_PASSWORD%| docker login -u %DOCKER_USERNAME% --password-stdin
+                    docker build -t %DOCKER_USERNAME%/secondia:latest .
+                    docker push %DOCKER_USERNAME%/secondia:latest
+                    docker logout
+                    '''
+                }
+            }
+        }
     }
 
     post {
@@ -42,7 +60,7 @@ pipeline {
         }
 
         success {
-            echo 'Build and SonarQube analysis completed successfully!'
+            echo 'Build, testing, SonarQube analysis and Docker push completed successfully!'
         }
 
         failure {
