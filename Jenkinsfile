@@ -11,25 +11,27 @@ pipeline {
         stage('Git Checkout') {
             steps {
                 git branch: 'main',
-                    url: 'https://github.com/rohithggn/SecondIA.git'
+                    url: 'YOUR_GITHUB_REPOSITORY_URL'
             }
         }
 
-        stage('Compile') {
+        stage('Build') {
             steps {
-                bat 'mvn clean compile'
+                bat 'mvn clean package'
             }
         }
 
-        stage('Test') {
+        stage('JUnit Testing') {
             steps {
                 bat 'mvn test'
             }
         }
 
-        stage('Package') {
+        stage('SonarQube Analysis') {
             steps {
-                bat 'mvn package'
+                withSonarQubeEnv('SonarQube') {
+                    bat 'mvn sonar:sonar -Dsonar.projectKey=SecondIA'
+                }
             }
         }
     }
@@ -40,11 +42,11 @@ pipeline {
         }
 
         success {
-            echo 'All stages completed successfully!'
+            echo 'Build and SonarQube analysis completed successfully!'
         }
 
         failure {
-            echo 'Build failed. Check Jenkins console output.'
+            echo 'Pipeline failed. Check the Jenkins console output.'
         }
     }
 }
