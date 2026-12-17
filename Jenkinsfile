@@ -3,8 +3,8 @@ pipeline {
     agent any
 
     tools {
-        maven 'Maven'
-        jdk 'JDK17'
+        maven 'Maven-3.10'
+        jdk 'JDK21'
     }
 
     stages {
@@ -46,7 +46,7 @@ pipeline {
         }
 
         failure {
-            echo 'Pipeline failed. Check the Jenkins console output.'
+            echo 'Pipeline failed. Check console output.'
         }
     }
 }
